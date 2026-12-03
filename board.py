@@ -11,7 +11,7 @@ def generate_board(m: int, n: int) -> list[list]:
     """
     if m == 0 or n == 0:
         return None
-    board = [['n' for i in range(m)] for j in range(n)]
+    board = [['n' for j in range(n)] for i in range(m)]
     return board
 
 
@@ -21,7 +21,13 @@ def print_board(board: list[list]) -> None:
     """
     m = len(board)
     n = len(board[0])
+
+    for i in range(n):
+        print(' ' * 3, i, end = '')
+    print()
+
     for i in range(m):
+        print(i, end = '')
         for j in range(n):
             print(' ' * 4 + board[i][j], end = '')
         print()
@@ -40,7 +46,7 @@ def find_free_spot(board: list[list]) -> list:
     n = len(board[0])
     for i in range(m):
         for j in range(n):
-            if board[i][j] != 'n':
+            if board[i][j] == 'n':
                 available.append((i, j))
     return available
 
@@ -56,8 +62,7 @@ def make_move(board: list[list], available: list, player: str, move: tuple) -> l
     """
     new_board = deepcopy(board)
     if move in available:
-        idx = available.index(move)
-        new_board[available[idx]] = player
+        new_board[move[0]][move[1]] = player
     return new_board
 
 
