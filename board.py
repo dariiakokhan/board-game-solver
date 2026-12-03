@@ -1,4 +1,5 @@
 """ Basic game tic-tac-toe """
+from copy import deepcopy
 
 def generate_board(m: int, n: int) -> list[list]:
     """
@@ -53,11 +54,11 @@ def make_move(board: list[list], available: list, player: str, move: tuple) -> l
     Returns:
         board with current move
     """
-    #   TODO: ask about deepcopy
+    new_board = deepcopy(board)
     if move in available:
         idx = available.index(move)
-        board[available[idx]] = player
-    return board
+        new_board[available[idx]] = player
+    return new_board
 
 
 def check_horizontal(board: list[list], k: int, player_spots: list[tuple]) -> bool:
