@@ -1,9 +1,10 @@
 """ Console tic-tac-toe game between a player and a bot
 using the minimax algorithm """
-import board
-import minimax
 import random
 import os
+import board
+import minimax
+
 
 
 def get_parametrs() -> tuple:

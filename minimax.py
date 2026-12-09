@@ -1,3 +1,4 @@
+""" Minimax algoritm """
 from board import check_winner, find_free_spot, make_move
 
 def get_score(board: list[list], available: list, symbol: str, k: int):
@@ -37,6 +38,7 @@ def minimax(board: list[list], available: list, symbol: str, k: int, current_pla
         1 if bot wins
         0 if draw
     """
+    next_player = ''
     if get_score(board, available, symbol, k) is not None:
         return get_score(board, available, symbol, k)
 
@@ -66,6 +68,7 @@ def minimax_coordinates(board: list[list], available: list, symbol: str, k: int,
     Returns:
         coordinates of the best move - tuple
     """
+    next_player = ''
     d = {coordinates: None for coordinates in available}
     for move in available:
         new_board = make_move(board, available, current_player, move)
