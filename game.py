@@ -4,7 +4,9 @@ import random
 import os
 import board
 import minimax
-
+from group_actions import to_tuple
+from Combinatorics import winning_lines, check_winner_lines
+from discrete import get_generators, generate_group
 
 
 def get_parametrs() -> tuple:
@@ -42,6 +44,8 @@ def game():
         None
     """
     m, n, k = get_parametrs()
+    lines = winning_lines(m, n, k, torus)
+    group = generate_group(get_generators(m, n, k, torus))
     bot = random.choice(['X', 'O'])
     player = 'O' if bot == 'X' else 'X'
     print(f"Ваш знак - {player}")
@@ -52,7 +56,7 @@ def game():
     current_player = 'X'   # we start the game with X based on standart tic-tac-toe rules
     available = board.find_free_spot(game_board)
 
-    while board.check_winner(game_board, k, available) is None:
+    while check_winner_lines(to_tuple(game_board), lines) is None:
         if current_player == player:
             while True:
                 move_input = input("Зробіть хід: (напишіть координати через пробіл)  ->  ")
@@ -71,7 +75,8 @@ def game():
                 break
 
         else:
-            move = minimax.minimax_coordinates(game_board, available, bot, k, current_player)
+            position = minimax.best_move(to_tuple(game_board), lines, bot, group)
+            move = (position//n, position%n)
 
         game_board = board.make_move(game_board, available, current_player, move)
 
@@ -80,7 +85,7 @@ def game():
         os.system('clear')
         board.print_board(game_board)
 
-    result = board.check_winner(game_board, k, available)
+    result = check_winner_lines(to_tuple(game_board), lines)
     if result == bot:
         print("Ви програли! Переміг бот")
     elif result == player:
