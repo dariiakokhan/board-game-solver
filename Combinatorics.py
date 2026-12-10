@@ -90,9 +90,8 @@ def poiia(symmetries, a, b):
             table = new_table
         total = total + table[a][b]
     return total // len(symmetries)
-    
-# ===================== Частина 3: правила гри, тор, введення (+ лема) ==================
-#лема ( needed for count_unique(...) ):
+
+
 def burnside_count(group):
     """
     Робить: лема Бернсайда без переліку дощок: у кожної симетрії
@@ -105,7 +104,7 @@ def burnside_count(group):
         total = total + 3 ** cycles
     return total // len(group)
     
-# частина 3:
+
 def winning_lines(m, n, k, torus):
     """
     Робить: будує всі лінії з k клітинок (горизонталі, вертикалі,

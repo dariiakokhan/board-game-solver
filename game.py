@@ -1,51 +1,57 @@
 """ Console tic-tac-toe game between a player and a bot
 using the minimax algorithm """
 import random
-import os
+import argparse
 import board
 import minimax
 from group_actions import to_tuple
-from Combinatorics import winning_lines, check_winner_lines
-from discrete import get_generators, generate_group
+from Combinatorics import check_winner_lines
 
 
-def get_parametrs() -> tuple:
+def arguments():
     """
-    Gets and validates game parameters.
+    Gets and validates game parameters from command-line arguments.
     Returns:
-        tuple - number of rows, columns and symbols in a winning line
+        tuple - number of rows, columns, length of a winning line,
+        board type, number of X and O for Polya's theorem.
     """
-    while True:
-        try:
-            m = int(input("Введіть m > 0  ->  "))
-            if m <= 0:
-                print("Введіть дозволене число")
-                continue
-            n = int(input("Введіть n > 0  ->  "))
-            if n <= 0:
-                print("Введіть дозволене число")
-                continue
-            k = int(input("Введіть 0 < k <= max(m, n)  ->  "))
-            if k <= 0 or k > max(m,n):
-                print("Введіть дозволене число")
-                continue
-        except ValueError:
-            print("Введіть дозволене число")
-            continue
-        break
-    return (m, n, k)
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--m', type=int, required=True, help='Number of rows')
+    parser.add_argument('--n', type=int, required=True, help='Number of columns')
+    parser.add_argument('--k', type=int, required=True, help='Length of a winning line')
+    parser.add_argument('--torus', action='store_true', help='Use a toroidal board')
+    parser.add_argument('--a', type=int, default=0)
+    parser.add_argument('--b', type=int, default=0)
+
+    args = parser.parse_args()
+    m = args.m
+    n = args.n
+    k = args.k
+    torus = args.torus
+    a = args.a
+    b = args.b
+    if m <= 0 or n <= 0:
+        parser.error("Розміри дошки мають бути додатними")
+    if k <= 0 or k > max(m, n):
+        parser.error("Недопустиме значення k")
+    if torus:
+        if m < 3 or n < 3:
+            parser.error("Розміри тора мають бути не меншими за 3")
+        if k > min(m, n):
+            parser.error("Завелике значення k для тора")
+    if a < 0 or b < 0 or a + b > m * n:
+        parser.error("Недопустима кількість X та O")
+
+    return m, n, k, torus, a, b
 
 
-def game():
+def game(m, n, lines, group):
     """
     Runs a tic-tac-toe game between a player and a bot.
     The bot chooses the best move using the minimax algorithm.
     Returns:
         None
     """
-    m, n, k = get_parametrs()
-    lines = winning_lines(m, n, k, torus)
-    group = generate_group(get_generators(m, n, k, torus))
     bot = random.choice(['X', 'O'])
     player = 'O' if bot == 'X' else 'X'
     print(f"Ваш знак - {player}")
@@ -82,7 +88,6 @@ def game():
 
         available = board.find_free_spot(game_board)
         current_player = 'X' if current_player == 'O' else 'O'
-        os.system('clear')
         board.print_board(game_board)
 
     result = check_winner_lines(to_tuple(game_board), lines)
@@ -92,7 +97,3 @@ def game():
         print("Вітаємо! Ви перемогли!")
     else:
         print("Нічия! Більше немає доступних ходів")
-
-
-if __name__ == "__main__":
-    game()
