@@ -11,7 +11,7 @@ def generate_board(m: int, n: int) -> list[list]:
     """
     if m == 0 or n == 0:
         return None
-    board = [['n' for j in range(n)] for i in range(m)]
+    board = [[' ' for j in range(n)] for i in range(m)]
     return board
 
 
@@ -46,7 +46,7 @@ def find_free_spot(board: list[list]) -> list:
     n = len(board[0])
     for i in range(m):
         for j in range(n):
-            if board[i][j] == 'n':
+            if board[i][j] == ' ':
                 available.append((i, j))
     return available
 

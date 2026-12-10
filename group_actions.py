@@ -1,5 +1,5 @@
 """ Group actions, orbits, stabilizers and canonicalization of board positions """
-from discrete import apply_permutation
+from symmetry_group import apply_permutation
 
 def rewrite_board(board):
     """Rewriting list as string."""

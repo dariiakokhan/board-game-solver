@@ -1,4 +1,7 @@
+""" Minimax algoritm """
 from board import check_winner, find_free_spot, make_move
+from Combinatorics import check_winner_lines, whose_turn, make_tuple_move
+from group_actions import canonical, move_representatives
 
 def get_score(board: list[list], available: list, symbol: str, k: int):
     """
@@ -37,6 +40,7 @@ def minimax(board: list[list], available: list, symbol: str, k: int, current_pla
         1 if bot wins
         0 if draw
     """
+    next_player = ''
     if get_score(board, available, symbol, k) is not None:
         return get_score(board, available, symbol, k)
 
@@ -66,6 +70,7 @@ def minimax_coordinates(board: list[list], available: list, symbol: str, k: int,
     Returns:
         coordinates of the best move - tuple
     """
+    next_player = ''
     d = {coordinates: None for coordinates in available}
     for move in available:
         new_board = make_move(board, available, current_player, move)
@@ -93,3 +98,93 @@ def minimax_coordinates(board: list[list], available: list, symbol: str, k: int,
     if draw:
         return draw[0]
     return lose[0]
+
+
+def alphabeta(board: tuple, lines: list, symbol: str, alpha: int, beta: int, cache: dict, group: set) -> int:
+    """
+    Optimised minimax algorithm, based on alpha-beta pruning
+    Args:
+        board - tuple representing the current board
+        lines - list of winning lines
+        symbol - 'X' or 'O', bot's symbol
+        group - list of board symmetries
+        alpha - lower bound of the search
+        beta - upper bound of the search
+        cache - dictionary of previously evaluated board positions
+    Returns: the best possible outcome:
+        -1 if bot loses
+        1 if bot wins
+        0 if draw
+    """
+    canonical_board = canonical(board, group)
+
+    alpha_started = alpha
+    beta_started = beta
+    if canonical_board in cache:
+        cached_score, bound_type = cache[canonical_board]
+        if bound_type == 'EXACT':
+            return cached_score
+        if bound_type == 'LOWERBOUND':
+            alpha = max(alpha, cached_score)
+        if bound_type == 'UPPERBOUND':
+            beta = min(beta, cached_score)
+        if alpha >= beta:
+            return cached_score
+    win = check_winner_lines(board, lines)
+    if win is not None:
+        if win == symbol:
+            return 1
+        if win == 'Draw':
+            return 0
+        return -1
+    current_player = whose_turn(board)
+    available = move_representatives(board, group)
+    if current_player == symbol:
+        best_score = -2
+    else:
+        best_score = 2
+    for move  in available:
+        new_board = make_tuple_move(board, move)
+        score = alphabeta(new_board, lines, symbol, alpha, beta, cache, group)
+        if current_player == symbol:
+            best_score = max(best_score, score)
+            alpha = max(alpha, best_score)
+        else:
+            best_score = min(best_score, score)
+            beta = min(beta, best_score)
+        if alpha >= beta:
+            break
+    if best_score <= alpha_started:
+        bound_type = 'UPPERBOUND'
+    elif best_score >= beta_started:
+        bound_type = 'LOWERBOUND'
+    else:
+        bound_type = 'EXACT'
+    cache[canonical_board] = (best_score, bound_type)
+    return best_score
+
+
+def best_move(board: tuple, lines: list, symbol: str, group: set) -> int:
+    """
+    Finds the best move based on alphabeta function
+    Args:
+        board - tuple representing the current board
+        lines - list of winning lines
+        symbol - 'X' or 'O', bot's symbol
+        group - list of board symmetries
+    Returns:
+        index of the best move
+    """
+    cache = {}
+    available = move_representatives(board, group)
+    best_score = -2
+    best_position = None
+    alpha = -2
+    beta = 2
+    for move in available:
+        new_board = make_tuple_move(board, move)
+        score = alphabeta(new_board, lines, symbol, alpha, beta, cache, group)
+        if best_score < score:
+            best_score = score
+            best_position = move
+    return best_position
