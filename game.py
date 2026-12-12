@@ -1,6 +1,5 @@
 """ Console tic-tac-toe game between a player and a bot
 using the minimax algorithm """
-import random
 import argparse
 import board
 import minimax
@@ -20,6 +19,7 @@ def arguments():
     parser.add_argument('--n', type=int, required=True, help='Number of columns')
     parser.add_argument('--k', type=int, required=True, help='Length of a winning line')
     parser.add_argument('--torus', action='store_true', help='Use a toroidal board')
+    parser.add_argument('--graph', action='store_true', help='Build a game tree')
     parser.add_argument('--a', type=int, default=0)
     parser.add_argument('--b', type=int, default=0)
 
@@ -28,6 +28,7 @@ def arguments():
     n = args.n
     k = args.k
     torus = args.torus
+    graph = args.graph
     a = args.a
     b = args.b
     if m <= 0 or n <= 0:
@@ -42,17 +43,16 @@ def arguments():
     if a < 0 or b < 0 or a + b > m * n:
         parser.error("Недопустима кількість X та O")
 
-    return m, n, k, torus, a, b
+    return m, n, k, torus, graph, a, b
 
 
-def game(m, n, lines, group):
+def game(m, n, lines, group, bot):
     """
     Runs a tic-tac-toe game between a player and a bot.
     The bot chooses the best move using the minimax algorithm.
     Returns:
         None
     """
-    bot = random.choice(['X', 'O'])
     player = 'O' if bot == 'X' else 'X'
     print(f"Ваш знак - {player}")
 

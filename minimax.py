@@ -100,7 +100,7 @@ def minimax_coordinates(board: list[list], available: list, symbol: str, k: int,
     return lose[0]
 
 
-def alphabeta(board: tuple, lines: list, symbol: str, alpha: int, beta: int, cache: dict, group: set) -> int:
+def alphabeta(board: tuple, lines: list, symbol: str, alpha: int, beta: int, cache: dict, group: set, trace=None) -> int:
     """
     Optimised minimax algorithm, based on alpha-beta pruning
     Args:
@@ -116,6 +116,11 @@ def alphabeta(board: tuple, lines: list, symbol: str, alpha: int, beta: int, cac
         1 if bot wins
         0 if draw
     """
+    if trace is not None:
+        trace['board'] = board
+        trace['children'] = []
+        trace['pruned'] = []
+
     canonical_board = canonical(board, group)
 
     alpha_started = alpha
@@ -143,16 +148,29 @@ def alphabeta(board: tuple, lines: list, symbol: str, alpha: int, beta: int, cac
         best_score = -2
     else:
         best_score = 2
-    for move  in available:
+    for idx, move in enumerate(available):
         new_board = make_tuple_move(board, move)
-        score = alphabeta(new_board, lines, symbol, alpha, beta, cache, group)
+
+        if trace is not None:
+            child_trace = {}
+        else:
+            child_trace = None
+
+        score = alphabeta(new_board, lines, symbol, alpha, beta, cache, group, child_trace)
+
+        if trace is not None:
+            trace['children'].append(child_trace)
+
         if current_player == symbol:
             best_score = max(best_score, score)
             alpha = max(alpha, best_score)
         else:
             best_score = min(best_score, score)
             beta = min(beta, best_score)
+
         if alpha >= beta:
+            if trace is not None:
+                trace['pruned'] = available[idx+1:]
             break
     if best_score <= alpha_started:
         bound_type = 'UPPERBOUND'
