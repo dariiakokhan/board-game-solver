@@ -1,5 +1,6 @@
 import random
 from game import game, arguments
+from game_2D import gui_game
 from board import generate_board
 from group_actions import to_tuple
 from Combinatorics import winning_lines, burnside_count, poiia
@@ -28,7 +29,14 @@ def main():
         print("Результат ідеальної гри: перемога O")
     else:
         print("Результат ідеальної гри: нічия")
+        
+    if graph:
+        game_tree(game_board, n, group, symbol, lines)
 
+    if torus:
+        game(m, n, lines, group, symbol)
+    else:
+        gui_game(m, n, lines, group, symbol)
     if m * n <= 16:
         time, count = comparing(game_board, lines, group)
         print(f"Кількість позицій без симетрій: {count[0]}")
@@ -37,11 +45,6 @@ def main():
         print(f"Час обходу із симетріями: {time[1]:.6f} с")
     else:
         print("Повний обхід пропущено: більше 16 клітинок")
-
-    if graph:
-        game_tree(game_board, n, group, symbol, lines)
-
-    game(m, n, lines, group, symbol)
 
 
 if __name__ == "__main__":
