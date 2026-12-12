@@ -1,3 +1,4 @@
+import random
 from game import game, arguments
 from board import generate_board
 from group_actions import to_tuple
@@ -6,13 +7,15 @@ from symmetry import get_generators
 from symmetry_group import generate_group
 from minimax import alphabeta
 from positions import comparing
+from graph_visual import game_tree
 
 
 def main():
-    m, n, k, torus, a, b = arguments()
+    m, n, k, torus, graph, a, b = arguments()
     game_board = to_tuple(generate_board(m, n))
     lines = winning_lines(m, n, k, torus)
     group = generate_group(get_generators(m, n, torus))
+    symbol = random.choice(['X', 'O'])
 
     print(f"Порядок групи симетрій: {len(group)}")
     print(f"Кількість позицій за Бернсайдом: {burnside_count(group)}")
@@ -32,7 +35,10 @@ def main():
     print(f"Час обходу без симетрій: {time[0]:.6f} с")
     print(f"Час обходу із симетріями: {time[1]:.6f} с")
 
-    game(m, n, lines, group)
+    if graph:
+        game_tree(game_board, n, group, symbol, lines)
+
+    game(m, n, lines, group, symbol)
 
 
 if __name__ == "__main__":
