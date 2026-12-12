@@ -12,7 +12,7 @@ from graph_visual import game_tree
 
 
 def main():
-    m, n, k, torus, graph, a, b = arguments()
+    m, n, k, torus, game_2d, graph, a, b = arguments()
     game_board = to_tuple(generate_board(m, n))
     lines = winning_lines(m, n, k, torus)
     group = generate_group(get_generators(m, n, torus))
@@ -33,10 +33,13 @@ def main():
     if graph:
         game_tree(game_board, n, group, symbol, lines)
 
-    if torus:
-        game(m, n, lines, group, symbol)
-    else:
+    if game_2d and not torus:
         gui_game(m, n, lines, group, symbol)
+    else:
+        if game_2d and torus:
+            print("Вікно поки що лише для звичайної дошки, граємо в терміналі")   # <--- поки нема частини для тора
+        game(m, n, lines, group, symbol)
+        
     if m * n <= 16:
         time, count = comparing(game_board, lines, group)
         print(f"Кількість позицій без симетрій: {count[0]}")
