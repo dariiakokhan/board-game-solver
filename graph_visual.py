@@ -1,7 +1,5 @@
 import graphviz
-from Combinatorics import  whose_turn, winning_lines
-from symmetry import get_generators
-from symmetry_group import generate_group
+from Combinatorics import  whose_turn
 from minimax import alphabeta
 
 def board_view(board, n):
@@ -59,13 +57,3 @@ def build_tree(graph, trace, n, symbol, node_name, depth, lines, cache, group):
                     label='pruned' + '\n' + f'{len(trace["pruned"])} moves',
                     fontname='monospace', fillcolor='#FEE2E2', style='filled')
         graph.edge(tail_name=node_name, head_name=f'{node_name}_pruned', color='red', style='dashed')
-
-
-#game_tree((' ',) * 9, 3, generate_group(get_generators(3, 3, False)), 'X')
-game_tree(
-    (' ',) * 9,
-    3,
-    generate_group(get_generators(3, 3, False)),
-    'X',
-    winning_lines(3, 3, 3, False)
-)

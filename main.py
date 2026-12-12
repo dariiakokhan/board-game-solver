@@ -29,11 +29,14 @@ def main():
     else:
         print("Результат ідеальної гри: нічия")
 
-    time, count = comparing(game_board, lines, group)
-    print(f"Кількість позицій без симетрій: {count[0]}")
-    print(f"Кількість позицій із симетріями: {count[1]}")
-    print(f"Час обходу без симетрій: {time[0]:.6f} с")
-    print(f"Час обходу із симетріями: {time[1]:.6f} с")
+    if m * n <= 16:
+        time, count = comparing(game_board, lines, group)
+        print(f"Кількість позицій без симетрій: {count[0]}")
+        print(f"Кількість позицій із симетріями: {count[1]}")
+        print(f"Час обходу без симетрій: {time[0]:.6f} с")
+        print(f"Час обходу із симетріями: {time[1]:.6f} с")
+    else:
+        print("Повний обхід пропущено: більше 16 клітинок")
 
     if graph:
         game_tree(game_board, n, group, symbol, lines)
