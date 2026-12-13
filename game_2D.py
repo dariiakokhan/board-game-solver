@@ -4,7 +4,9 @@ All numbers (group order, Burnside, Polya, traversal) are printed in the termina
 the window shows only the game. """
 import pygame
 from Combinatorics import check_winner_lines, make_tuple_move, whose_turn
-from minimax import best_move
+from minimax import best_move, move_scores
+
+HINT_COLORS = {1: (190, 235, 200), 0: (255, 240, 170), -1: (250, 200, 200)}
 
 
 def gui_game(m, n, lines, group, bot_symbol=None, depth=None):
@@ -31,6 +33,9 @@ def gui_game(m, n, lines, group, bot_symbol=None, depth=None):
     big_font = pygame.font.Font(None, cell)
     clock = pygame.time.Clock()
 
+    show_hints = False
+    hints = {}
+    hints_board = None
     restart = True
     running = True
     bot = None
@@ -55,6 +60,8 @@ def gui_game(m, n, lines, group, bot_symbol=None, depth=None):
                 running = False
             elif event.type == pygame.KEYDOWN and event.key == pygame.K_r:
                 restart = True
+            elif event.type == pygame.KEYDOWN and event.key == pygame.K_h:
+                show_hints = not show_hints
             elif event.type == pygame.MOUSEBUTTONDOWN:
                 x, y = event.pos
                 col = (x - offset) // cell
@@ -75,7 +82,7 @@ def gui_game(m, n, lines, group, bot_symbol=None, depth=None):
         elif whose_turn(board) == bot:
             text = "Bot is thinking..."
         else:
-            text = "Your turn. You play: " + player
+            text = "Your turn (" + player + "). H - hints"
 
 
         win_cells = []
@@ -89,12 +96,22 @@ def gui_game(m, n, lines, group, bot_symbol=None, depth=None):
                     win_cells = line
 
 
+        if show_hints and result is None and whose_turn(board) == player:
+            if hints_board != board:
+                hints = move_scores(board, lines, player, group, depth)
+                hints_board = board
+        else:
+            hints = {}
+            hints_board = None
+
         screen.fill((245, 245, 240))
         screen.blit(text_font.render(text, True, (30, 30, 30)), (15, 18))
         for i in range(m * n):
             x = offset + (i % n) * cell
             y = top + (i // n) * cell
             rect = pygame.Rect(x, y, cell, cell)
+            if i in hints:
+                pygame.draw.rect(screen, HINT_COLORS[hints[i]], rect)
             if i == last_bot_move:
                 pygame.draw.rect(screen, (200, 225, 255), rect)
             if i in win_cells:
