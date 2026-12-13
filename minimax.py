@@ -216,3 +216,25 @@ def best_move(board: tuple, lines: list, symbol: str, group: set, depth=None, ca
         if best_score == 1:
             break
     return best_position
+
+
+def move_scores(board: tuple, lines: list, symbol: str, group: set, depth=None) -> dict:
+    """
+    Evaluates every free cell for the player `symbol`
+    Args:
+        board - tuple representing the current board
+        lines - list of winning lines
+        symbol - 'X' or 'O', the player whose moves are evaluated
+        group - list of board symmetries
+        depth - search depth limit (None = full search)
+    Returns:
+        dict {cell index: score}, score 1 - win, 0 - draw, -1 - loss
+    """
+    cache = {}
+    scores = {}
+    for move in range(len(board)):
+        if board[move] == ' ':
+            new_board = make_tuple_move(board, move)
+            scores[move] = alphabeta(new_board, lines, symbol, -2, 2, cache, group,
+                                     depth=None if depth is None else depth - 1)
+    return scores
