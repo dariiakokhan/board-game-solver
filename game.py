@@ -50,6 +50,12 @@ def arguments():
         parser.error("Недопустима кількість X та O")
     if depth is not None and depth <= 0:
         parser.error("Глибина пошуку має бути додатною")
+    if game_3d and not torus:
+        parser.error("3D-режим доступний лише для тороїдальної дошки (--torus)")
+    if game_3d and game_2d:
+        parser.error("ВИберіть лише один із доступних режимів")
+    if game_2d and torus:
+        parser.error("2D-режим доступний лише для звичайної дошки")
 
     return m, n, k, torus, game_2d, graph, game_3d, depth, a, b
 

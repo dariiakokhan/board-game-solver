@@ -23,6 +23,11 @@ def game_tree(board, n, group, symbol, lines, search_depth=None):
     trace = {}
     alphabeta(board, lines, symbol, -2, 2, cache, group, trace, search_depth)
     build_tree(graph, trace, n, symbol, 'start', 2, lines, cache, group, search_depth)
+    graph.attr(
+    label='1 - Win | -1 - Loss | 0 - Draw or unknown\n'
+          'Pruned - skipped move representatives',
+    labelloc='b'
+)
     graph.view()
 
 

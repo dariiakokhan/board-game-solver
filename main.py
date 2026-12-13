@@ -1,6 +1,5 @@
 import random
 from game import game, arguments
-from game_2D import gui_game
 from board import generate_board
 from group_actions import to_tuple
 from Combinatorics import winning_lines, burnside_count, poiia
@@ -8,8 +7,6 @@ from symmetry import get_generators
 from symmetry_group import generate_group
 from minimax import alphabeta
 from positions import comparing
-from graph_visual import game_tree
-from visialisation import visualise
 
 
 def main():
@@ -23,6 +20,15 @@ def main():
     print(f"Кількість позицій за Бернсайдом: {burnside_count(group)}")
     print(f"Кількість позицій за Пойя: {poiia(group, a, b)}")
 
+    if m * n <= 16:
+        time, count = comparing(game_board, lines, group)
+        print(f"Кількість позицій без симетрій: {count[0]}")
+        print(f"Кількість позицій із симетріями: {count[1]}")
+        print(f"Час обходу без симетрій: {time[0]:.6f} с")
+        print(f"Час обходу із симетріями: {time[1]:.6f} с")
+    else:
+        print("Повний обхід пропущено: більше 16 клітинок")
+
     if depth is None:
         result = alphabeta(game_board, lines, 'X', -2, 2, {}, group)
         if result == 1:
@@ -33,23 +39,17 @@ def main():
             print("Результат ідеальної гри: нічия")
 
     if graph:
+        from graph_visual import game_tree
         game_tree(game_board, n, group, symbol, lines, depth)
 
     if game_3d:
+        from visialisation import visualise
         visualise(m, n, lines, group, depth)
     elif game_2d and not torus:
+        from game_2D import gui_game
         gui_game(m, n, lines, group, symbol, depth)
     else:
         game(m, n, lines, group, symbol, depth)
-
-    if m * n <= 16:
-        time, count = comparing(game_board, lines, group)
-        print(f"Кількість позицій без симетрій: {count[0]}")
-        print(f"Кількість позицій із симетріями: {count[1]}")
-        print(f"Час обходу без симетрій: {time[0]:.6f} с")
-        print(f"Час обходу із симетріями: {time[1]:.6f} с")
-    else:
-        print("Повний обхід пропущено: більше 16 клітинок")
 
 
 if __name__ == "__main__":
