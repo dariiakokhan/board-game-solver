@@ -9,6 +9,7 @@ from symmetry_group import generate_group
 from minimax import alphabeta
 from positions import comparing
 from graph_visual import game_tree
+from visialisation import visualise
 
 
 def main():
@@ -29,17 +30,20 @@ def main():
         print("Результат ідеальної гри: перемога O")
     else:
         print("Результат ідеальної гри: нічия")
-        
+
     if graph:
         game_tree(game_board, n, group, symbol, lines)
 
     if game_2d and not torus:
         gui_game(m, n, lines, group, symbol)
     else:
-        if game_2d and torus:
-            print("Вікно поки що лише для звичайної дошки, граємо в терміналі")   # <--- поки нема частини для тора
-        game(m, n, lines, group, symbol)
-        
+        if torus:
+           visualise(m, n, lines, group)
+        elif game_2d:
+            gui_game(m, n, lines, group, symbol)
+        else:
+            game(m, n, lines, group, symbol)
+
     if m * n <= 16:
         time, count = comparing(game_board, lines, group)
         print(f"Кількість позицій без симетрій: {count[0]}")
