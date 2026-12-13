@@ -13,7 +13,7 @@ from visialisation import visualise
 
 
 def main():
-    m, n, k, torus, game_2d, graph, a, b = arguments()
+    m, n, k, torus, game_2d, graph, game_3d, a, b = arguments()
     game_board = to_tuple(generate_board(m, n))
     lines = winning_lines(m, n, k, torus)
     group = generate_group(get_generators(m, n, torus))
@@ -34,15 +34,12 @@ def main():
     if graph:
         game_tree(game_board, n, group, symbol, lines)
 
-    if game_2d and not torus:
+    if game_3d:
+       visualise(m, n, lines, group)
+    elif game_2d and not torus:
         gui_game(m, n, lines, group, symbol)
     else:
-        if torus:
-           visualise(m, n, lines, group)
-        elif game_2d:
-            gui_game(m, n, lines, group, symbol)
-        else:
-            game(m, n, lines, group, symbol)
+        game(m, n, lines, group, symbol)
 
     if m * n <= 16:
         time, count = comparing(game_board, lines, group)
