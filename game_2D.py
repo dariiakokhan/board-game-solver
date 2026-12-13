@@ -45,6 +45,7 @@ def gui_game(m, n, lines, group, bot_symbol=None, depth=None):
                 bot = "O" if bot == "X" else "X"
             player = "O" if bot == "X" else "X"
             board = tuple(" " * (m * n))
+            cache = {}
             result = None
             last_bot_move = None
             restart = False
@@ -111,7 +112,7 @@ def gui_game(m, n, lines, group, bot_symbol=None, depth=None):
 
         if result is None and whose_turn(board) == bot:
             pygame.time.wait(300)
-            move = best_move(board, lines, bot, group, depth)
+            move = best_move(board, lines, bot, group, depth, cache)
             board = make_tuple_move(board, move)
             last_bot_move = move
             result = check_winner_lines(board, lines)

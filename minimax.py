@@ -138,9 +138,12 @@ def alphabeta(board: tuple, lines: list, symbol: str, alpha: int, beta: int, cac
     win = check_winner_lines(board, lines)
     if win is not None:
         if win == symbol:
+            cache[canonical_board] = (1, 'EXACT')
             return 1
         if win == 'Draw':
+            cache[canonical_board] = (0, 'EXACT')
             return 0
+        cache[canonical_board] = (-1, 'EXACT')
         return -1
     if depth == 0:
         return 0
@@ -184,7 +187,7 @@ def alphabeta(board: tuple, lines: list, symbol: str, alpha: int, beta: int, cac
     return best_score
 
 
-def best_move(board: tuple, lines: list, symbol: str, group: set, depth=None) -> int:
+def best_move(board: tuple, lines: list, symbol: str, group: set, depth=None, cache=None) -> int:
     """
     Finds the best move based on alphabeta function
     Args:
@@ -195,7 +198,8 @@ def best_move(board: tuple, lines: list, symbol: str, group: set, depth=None) ->
     Returns:
         index of the best move
     """
-    cache = {}
+    if cache is None:
+        cache = {}
     available = move_representatives(board, group)
     best_score = -2
     best_position = None

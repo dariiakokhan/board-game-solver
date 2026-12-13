@@ -41,8 +41,8 @@ def bot_turn(game):
     show_text(game["plotter"], "Bot is thinking...", "upper_left", "status")
     game["plotter"].render()
     cell = best_move(game["board"], game["lines"],
-                 whose_turn(game["board"]), game["group"],
-                 game["depth"])
+                    whose_turn(game["board"]), game["group"],
+                    game["depth"], game["cache"])
     place_mark(game, cell)
 
 
@@ -63,6 +63,7 @@ def start_round(game):
         game["plotter"].remove_actor(actor)
     game["marks"].clear()
     game["board"] = to_tuple(generate_board(game["m"], game["n"]))
+    game["cache"] = {}
     game["human"] = random.choice(["X", "O"])
     show_text(game["plotter"], f"You play {game['human']}",
               "upper_right", "symbol")

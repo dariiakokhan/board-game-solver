@@ -53,7 +53,7 @@ def arguments():
     if game_3d and not torus:
         parser.error("3D-режим доступний лише для тороїдальної дошки (--torus)")
     if game_3d and game_2d:
-        parser.error("ВИберіть лише один із доступних режимів")
+        parser.error("Виберіть лише один із доступних режимів")
     if game_2d and torus:
         parser.error("2D-режим доступний лише для звичайної дошки")
 
@@ -75,6 +75,7 @@ def game(m, n, lines, group, bot, depth=None):
 
     current_player = 'X'   # we start the game with X based on standart tic-tac-toe rules
     available = board.find_free_spot(game_board)
+    cache = {}
 
     while check_winner_lines(to_tuple(game_board), lines) is None:
         if current_player == player:
@@ -95,7 +96,7 @@ def game(m, n, lines, group, bot, depth=None):
                 break
 
         else:
-            position = minimax.best_move(to_tuple(game_board), lines, bot, group, depth)
+            position = minimax.best_move(to_tuple(game_board), lines, bot, group, depth, cache)
             move = (position//n, position%n)
 
         game_board = board.make_move(game_board, available, current_player, move)
