@@ -45,7 +45,8 @@ def bot_turn(game):
     show_text(game["plotter"], "Bot is thinking...", "upper_left", "status")
     game["plotter"].render()
     cell = best_move(game["board"], game["lines"],
-                     whose_turn(game["board"]), game["group"])
+                 whose_turn(game["board"]), game["group"],
+                 game["depth"])
     place_mark(game, cell)
 
 
@@ -95,9 +96,9 @@ def setup_window(game):
               "lower_edge", "hint", 11)
 
 
-def visualise(m, n, lines, group):
+def visualise(m, n, lines, group, depth=None):
     """Відкриває вікно з грою на торі."""
-    game = {"m": m, "n": n, "lines": lines, "group": group,
+    game = {"m": m, "n": n, "lines": lines, "group": group, "depth": depth,
             "plotter": pv.Plotter(), "cells": {}, "marks": []}
     setup_window(game)
     start_round(game)

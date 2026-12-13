@@ -17,23 +17,23 @@ def board_view(board, n):
     return str_board
 
 
-def game_tree(board, n, group, symbol, lines):
+def game_tree(board, n, group, symbol, lines, search_depth=None):
     graph = graphviz.Digraph(name='Game tree', format = 'png')
     cache = {}
     trace = {}
-    alphabeta(board, lines, symbol, -2, 2, cache, group, trace)
-    build_tree(graph, trace, n, symbol, 'start', 2, lines, cache, group)
+    alphabeta(board, lines, symbol, -2, 2, cache, group, trace, search_depth)
+    build_tree(graph, trace, n, symbol, 'start', 2, lines, cache, group, search_depth)
     graph.view()
 
 
-def build_tree(graph, trace, n, symbol, node_name, depth, lines, cache, group):
+def build_tree(graph, trace, n, symbol, node_name, depth, lines, cache, group, search_depth=None):
     board = trace.get('board')
     player = whose_turn(board)
     if player == symbol:
         text = 'MAX'
     else:
         text = 'MIN'
-    score = alphabeta(board, lines, symbol, -2, 2, cache, group)
+    score = alphabeta(board, lines, symbol, -2, 2, cache, group, depth=search_depth)
     if score == -1:
         color = '#FEE2E2'
     elif score == 1:
@@ -50,7 +50,8 @@ def build_tree(graph, trace, n, symbol, node_name, depth, lines, cache, group):
     for idx, child in enumerate(trace['children']):
         name = node_name + '_' + str(idx)
         graph.edge(tail_name=node_name, head_name=name)
-        build_tree(graph, child, n, symbol, name, depth-1, lines, cache, group)
+        build_tree(graph, child, n, symbol, name, depth-1, lines, cache, group,
+           None if search_depth is None else search_depth - 1)
 
     if trace['pruned']:
         graph.node(shape='box', name=f'{node_name}_pruned',
