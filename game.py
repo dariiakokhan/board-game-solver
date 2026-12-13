@@ -18,9 +18,10 @@ def arguments():
     parser.add_argument('--m', type=int, required=True, help='Number of rows')
     parser.add_argument('--n', type=int, required=True, help='Number of columns')
     parser.add_argument('--k', type=int, required=True, help='Length of a winning line')
-    parser.add_argument('--game_2D', action='store_true', help='Use a flat board')
+    parser.add_argument('--game_2D', action='store_true', help='Visualisated 2D game')
     parser.add_argument('--torus', action='store_true', help='Use a toroidal board')
     parser.add_argument('--graph', action='store_true', help='Build a game tree')
+    parser.add_argument('--game_3D', action='store_true', help='Visualisated 3D game')
     parser.add_argument('--a', type=int, default=0)
     parser.add_argument('--b', type=int, default=0)
 
@@ -31,6 +32,7 @@ def arguments():
     torus = args.torus
     game_2d = args.game_2D
     graph = args.graph
+    game_3d = args.game_3D
     a = args.a
     b = args.b
     if m <= 0 or n <= 0:
@@ -45,7 +47,7 @@ def arguments():
     if a < 0 or b < 0 or a + b > m * n:
         parser.error("Недопустима кількість X та O")
 
-    return m, n, k, torus, game_2d, graph, a, b
+    return m, n, k, torus, game_2d, graph, game_3d, a, b
 
 
 def game(m, n, lines, group, bot):
