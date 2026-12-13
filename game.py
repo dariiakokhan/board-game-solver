@@ -22,6 +22,7 @@ def arguments():
     parser.add_argument('--torus', action='store_true', help='Use a toroidal board')
     parser.add_argument('--graph', action='store_true', help='Build a game tree')
     parser.add_argument('--game_3D', action='store_true', help='Visualisated 3D game')
+    parser.add_argument('--status', action='store_true', help="Show game statistics and optimal game outcome")
     parser.add_argument('--depth', type=int, default=None, help='Maximum search depth')
     parser.add_argument('--a', type=int, default=0)
     parser.add_argument('--b', type=int, default=0)
@@ -34,6 +35,7 @@ def arguments():
     game_2d = args.game_2D
     graph = args.graph
     game_3d = args.game_3D
+    status = args.status
     depth = args.depth
     a = args.a
     b = args.b
@@ -57,7 +59,7 @@ def arguments():
     if game_2d and torus:
         parser.error("2D-режим доступний лише для звичайної дошки")
 
-    return m, n, k, torus, game_2d, graph, game_3d, depth, a, b
+    return m, n, k, torus, game_2d, graph, game_3d, status, depth, a, b
 
 
 def game(m, n, lines, group, bot, depth=None):
