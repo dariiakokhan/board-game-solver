@@ -22,6 +22,7 @@ def arguments():
     parser.add_argument('--torus', action='store_true', help='Use a toroidal board')
     parser.add_argument('--graph', action='store_true', help='Build a game tree')
     parser.add_argument('--game_3D', action='store_true', help='Visualisated 3D game')
+    parser.add_argument('--depth', type=int, default=None, help='Maximum search depth')
     parser.add_argument('--a', type=int, default=0)
     parser.add_argument('--b', type=int, default=0)
 
@@ -33,6 +34,7 @@ def arguments():
     game_2d = args.game_2D
     graph = args.graph
     game_3d = args.game_3D
+    depth = args.depth
     a = args.a
     b = args.b
     if m <= 0 or n <= 0:
@@ -46,11 +48,13 @@ def arguments():
             parser.error("Завелике значення k для тора")
     if a < 0 or b < 0 or a + b > m * n:
         parser.error("Недопустима кількість X та O")
+    if depth is not None and depth <= 0:
+        parser.error("Глибина пошуку має бути додатною")
 
-    return m, n, k, torus, game_2d, graph, game_3d, a, b
+    return m, n, k, torus, game_2d, graph, game_3d, depth, a, b
 
 
-def game(m, n, lines, group, bot):
+def game(m, n, lines, group, bot, depth=None):
     """
     Runs a tic-tac-toe game between a player and a bot.
     The bot chooses the best move using the minimax algorithm.
@@ -85,7 +89,7 @@ def game(m, n, lines, group, bot):
                 break
 
         else:
-            position = minimax.best_move(to_tuple(game_board), lines, bot, group)
+            position = minimax.best_move(to_tuple(game_board), lines, bot, group, depth)
             move = (position//n, position%n)
 
         game_board = board.make_move(game_board, available, current_player, move)

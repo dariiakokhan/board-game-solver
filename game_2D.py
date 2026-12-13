@@ -7,7 +7,7 @@ from Combinatorics import check_winner_lines, make_tuple_move, whose_turn
 from minimax import best_move
 
 
-def gui_game(m, n, lines, group, bot_symbol=None):
+def gui_game(m, n, lines, group, bot_symbol=None, depth=None):
     """
     Робить: відкриває вікно з грою проти бота на звичайній дошці m x n.
     Бот шукає хід через best_move (alpha-beta з урахуванням симетрій group).
@@ -111,7 +111,7 @@ def gui_game(m, n, lines, group, bot_symbol=None):
 
         if result is None and whose_turn(board) == bot:
             pygame.time.wait(300)
-            move = best_move(board, lines, bot, group)
+            move = best_move(board, lines, bot, group, depth)
             board = make_tuple_move(board, move)
             last_bot_move = move
             result = check_winner_lines(board, lines)

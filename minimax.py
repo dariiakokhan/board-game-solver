@@ -100,7 +100,7 @@ def minimax_coordinates(board: list[list], available: list, symbol: str, k: int,
     return lose[0]
 
 
-def alphabeta(board: tuple, lines: list, symbol: str, alpha: int, beta: int, cache: dict, group: set, trace=None) -> int:
+def alphabeta(board: tuple, lines: list, symbol: str, alpha: int, beta: int, cache: dict, group: set, trace=None, depth=None) -> int:
     """
     Optimised minimax algorithm, based on alpha-beta pruning
     Args:
@@ -121,7 +121,7 @@ def alphabeta(board: tuple, lines: list, symbol: str, alpha: int, beta: int, cac
         trace['children'] = []
         trace['pruned'] = []
 
-    canonical_board = canonical(board, group)
+    canonical_board = (canonical(board, group), depth)
 
     alpha_started = alpha
     beta_started = beta
@@ -142,6 +142,8 @@ def alphabeta(board: tuple, lines: list, symbol: str, alpha: int, beta: int, cac
         if win == 'Draw':
             return 0
         return -1
+    if depth == 0:
+        return 0
     current_player = whose_turn(board)
     available = move_representatives(board, group)
     if current_player == symbol:
@@ -156,8 +158,8 @@ def alphabeta(board: tuple, lines: list, symbol: str, alpha: int, beta: int, cac
         else:
             child_trace = None
 
-        score = alphabeta(new_board, lines, symbol, alpha, beta, cache, group, child_trace)
-
+        score = alphabeta(new_board, lines, symbol, alpha, beta, cache, group,
+                  child_trace, None if depth is None else depth - 1)
         if trace is not None:
             trace['children'].append(child_trace)
 
@@ -182,7 +184,7 @@ def alphabeta(board: tuple, lines: list, symbol: str, alpha: int, beta: int, cac
     return best_score
 
 
-def best_move(board: tuple, lines: list, symbol: str, group: set) -> int:
+def best_move(board: tuple, lines: list, symbol: str, group: set, depth=None) -> int:
     """
     Finds the best move based on alphabeta function
     Args:
@@ -201,8 +203,12 @@ def best_move(board: tuple, lines: list, symbol: str, group: set) -> int:
     beta = 2
     for move in available:
         new_board = make_tuple_move(board, move)
-        score = alphabeta(new_board, lines, symbol, alpha, beta, cache, group)
+        score = alphabeta(new_board, lines, symbol, alpha, beta, cache, group,
+                  depth=None if depth is None else depth - 1)
         if best_score < score:
             best_score = score
             best_position = move
+            alpha = max(alpha, score)
+        if best_score == 1:
+            break
     return best_position

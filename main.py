@@ -13,7 +13,7 @@ from visialisation import visualise
 
 
 def main():
-    m, n, k, torus, game_2d, graph, game_3d, a, b = arguments()
+    m, n, k, torus, game_2d, graph, game_3d, depth, a, b = arguments()
     game_board = to_tuple(generate_board(m, n))
     lines = winning_lines(m, n, k, torus)
     group = generate_group(get_generators(m, n, torus))
@@ -23,23 +23,24 @@ def main():
     print(f"Кількість позицій за Бернсайдом: {burnside_count(group)}")
     print(f"Кількість позицій за Пойя: {poiia(group, a, b)}")
 
-    result = alphabeta(game_board, lines, 'X', -2, 2, {}, group)
-    if result == 1:
-        print("Результат ідеальної гри: перемога X")
-    elif result == -1:
-        print("Результат ідеальної гри: перемога O")
-    else:
-        print("Результат ідеальної гри: нічия")
+    if depth is None:
+        result = alphabeta(game_board, lines, 'X', -2, 2, {}, group)
+        if result == 1:
+            print("Результат ідеальної гри: перемога X")
+        elif result == -1:
+            print("Результат ідеальної гри: перемога O")
+        else:
+            print("Результат ідеальної гри: нічия")
 
     if graph:
-        game_tree(game_board, n, group, symbol, lines)
+        game_tree(game_board, n, group, symbol, lines, depth)
 
     if game_3d:
-       visualise(m, n, lines, group)
+        visualise(m, n, lines, group, depth)
     elif game_2d and not torus:
-        gui_game(m, n, lines, group, symbol)
+        gui_game(m, n, lines, group, symbol, depth)
     else:
-        game(m, n, lines, group, symbol)
+        game(m, n, lines, group, symbol, depth)
 
     if m * n <= 16:
         time, count = comparing(game_board, lines, group)
