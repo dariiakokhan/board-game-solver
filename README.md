@@ -67,6 +67,7 @@ winget install Graphviz.Graphviz
 | `--torus` | Use a toroidal board |
 | `--game_2D` | Play in 2D mode |
 | `--game_3D` | Play in 3D mode |
+| `--status` | Show game statistics and optimal game outcome |
 | `--graph` | Show the game tree |
 | `--depth` | Limit the search depth |
 | `--a` | Number of X symbols for Polya's theorem |

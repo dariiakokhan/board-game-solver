@@ -10,7 +10,7 @@ from positions import comparing
 
 
 def main():
-    m, n, k, torus, game_2d, graph, game_3d, depth, a, b = arguments()
+    m, n, k, torus, game_2d, graph, game_3d, status, depth, a, b = arguments()
     game_board = to_tuple(generate_board(m, n))
     lines = winning_lines(m, n, k, torus)
     group = generate_group(get_generators(m, n, torus))
@@ -20,23 +20,24 @@ def main():
     print(f"Кількість позицій за Бернсайдом: {burnside_count(group)}")
     print(f"Кількість позицій за Пойя: {poiia(group, a, b)}")
 
-    if m * n <= 16:
-        time, count = comparing(game_board, lines, group)
-        print(f"Кількість позицій без симетрій: {count[0]}")
-        print(f"Кількість позицій із симетріями: {count[1]}")
-        print(f"Час обходу без симетрій: {time[0]:.6f} с")
-        print(f"Час обходу із симетріями: {time[1]:.6f} с")
-    else:
-        print("Повний обхід пропущено: більше 16 клітинок")
-
-    if depth is None:
-        result = alphabeta(game_board, lines, 'X', -2, 2, {}, group)
-        if result == 1:
-            print("Результат ідеальної гри: перемога X")
-        elif result == -1:
-            print("Результат ідеальної гри: перемога O")
+    if status:
+        if m * n <= 16:
+            time, count = comparing(game_board, lines, group)
+            print(f"Кількість позицій без симетрій: {count[0]}")
+            print(f"Кількість позицій із симетріями: {count[1]}")
+            print(f"Час обходу без симетрій: {time[0]:.6f} с")
+            print(f"Час обходу із симетріями: {time[1]:.6f} с")
         else:
-            print("Результат ідеальної гри: нічия")
+            print("Повний обхід пропущено: більше 16 клітинок")
+
+        if depth is None:
+            result = alphabeta(game_board, lines, 'X', -2, 2, {}, group)
+            if result == 1:
+                print("Результат ідеальної гри: перемога X")
+            elif result == -1:
+                print("Результат ідеальної гри: перемога O")
+            else:
+                print("Результат ідеальної гри: нічия")
 
     if graph:
         from graph_visual import game_tree
