@@ -1,17 +1,13 @@
 
 """Інтерактивна гра на торі."""
+import random
 from functools import partial
 import pyvista as pv
 from board import generate_board
 from group_actions import to_tuple
-from Combinatorics import (winning_lines, check_winner_lines,
-                           make_tuple_move, whose_turn)
-from symmetry import get_generators
-from symmetry_group import generate_group
+from Combinatorics import (check_winner_lines, make_tuple_move, whose_turn)
 from minimax import best_move
 from view_torus import create_cell_meshes, draw_mark
-
-HUMAN = "X"
 
 
 def show_text(plotter, text, position, name, size=14):
@@ -28,7 +24,7 @@ def place_mark(game, cell):
     result = check_winner_lines(game["board"], game["lines"])
     if result == "Draw":
         text = "Draw"
-    elif result == HUMAN:
+    elif result == game["human"]:
         text = "You win!"
     elif result is not None:
         text = "Bot wins"
@@ -54,7 +50,7 @@ def on_cell_picked(game, actor):
     """Обробляє клік по клітинці тора."""
     cell = game["cells"].get(actor)
     if (cell is None or game["board"][cell] != " "
-            or whose_turn(game["board"]) != HUMAN
+            or whose_turn(game["board"]) != game["human"]
             or check_winner_lines(game["board"], game["lines"]) is not None):
         return
     place_mark(game, cell)
@@ -62,13 +58,16 @@ def on_cell_picked(game, actor):
 
 
 def start_round(game):
-    """Очищає дошку і починає нову гру."""
+    """Очищає дошку і випадково вибирає, хто ходить першим."""
     for actor in game["marks"]:
         game["plotter"].remove_actor(actor)
     game["marks"].clear()
     game["board"] = to_tuple(generate_board(game["m"], game["n"]))
+    game["human"] = random.choice(["X", "O"])
+    show_text(game["plotter"], f"You play {game['human']}",
+              "upper_right", "symbol")
     show_text(game["plotter"], "Your turn", "upper_left", "status")
-    if HUMAN == "O":            # бот ходить першим
+    if game["human"] == "O":            # бот ходить першим
         bot_turn(game)
     game["plotter"].render()
 
