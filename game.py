@@ -39,7 +39,7 @@ def arguments():
     depth = args.depth
     a = args.a
     b = args.b
-    if m <= 0 or n <= 0:
+    if m <= 0 or n <= 0 or m > 10 or n > 10:
         parser.error("Розміри дошки мають бути додатними")
     if k <= 0 or k > max(m, n):
         parser.error("Недопустиме значення k")
